@@ -12,8 +12,11 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from numpy.typing import NDArray
 
 from .turler import Kare, Kutu
+
+Dizi = NDArray[np.float64]
 
 AGIRLIK = Path(__file__).with_name("kavga_agirlik.json")
 SESSIZLIK = 0.1  # saniyede bu kadar "insan boyu"ndan az hareket düzensizlik üretmez
@@ -84,7 +87,10 @@ class KavgaTespiti:
         kucuk = cv2.resize(kare, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA)
         gri = np.asarray(cv2.cvtColor(kucuk, cv2.COLOR_BGR2GRAY), dtype=np.uint8)
         if self._onceki is not None and self._onceki[0].shape == gri.shape and an > self._onceki[1]:
-            akis = cv2.calcOpticalFlowFarneback(self._onceki[0], gri, None, 0.5, 3, 15, 2, 5, 1.1, 0)  # type: ignore[call-overload,unused-ignore]
+            ham = cv2.calcOpticalFlowFarneback(  # type: ignore[call-overload,unused-ignore]
+                self._onceki[0], gri, None, 0.5, 3, 15, 2, 5, 1.1, 0
+            )
+            akis: Dizi = np.asarray(ham, dtype=np.float64)
             akis = akis - np.median(akis.reshape(-1, 2), axis=0)  # kamera titremesini çıkar
             self._gecmis.append((an, self._olc(akis / (an - self._onceki[1]), kutular, olcek)))
         self._onceki = (gri, an)
@@ -98,7 +104,7 @@ class KavgaTespiti:
         return float(1 / (1 + np.exp(-z))), bolge
 
     @staticmethod
-    def _olc(akis: np.ndarray, kutular: list[Kutu], olcek: float) -> _Olcum | None:
+    def _olc(akis: Dizi, kutular: list[Kutu], olcek: float) -> _Olcum | None:
         """En hareketli grubu ölç.
 
         Her kişinin kendi hızı çıkarılır: yürüyenin gövdesi birlikte hareket eder ve geriye az şey
@@ -128,7 +134,7 @@ class KavgaTespiti:
                 en = _Olcum(e, float(np.mean(duzensiz)), ortusme(secili), len(g), cevrele(secili))
         return en
 
-    def ozellikler(self) -> np.ndarray | None:
+    def ozellikler(self) -> Dizi | None:
         """Son `saniye` içindeki ölçümlerin özeti, sıra OZELLIKLER ile aynı."""
         olculen = [o for _, o in self._gecmis if o is not None]
         if not olculen:
