@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11", "opencv-python>=4.9"]
 
 [project.optional-dependencies]
 yolo = ["ultralytics>=8.3"]
-gelistirme = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.11", "bandit>=1.7", "pip-audit>=2.7"]
+gelistirme = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=2.5.0", "bandit>=1.7", "pip-audit>=2.7"]
 
 [project.scripts]
 bekci = "bekci.cli:main"
